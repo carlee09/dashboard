@@ -36,11 +36,14 @@ export default function StakingComplianceTable({ rows }: { rows: StakingRow[] })
         <div>
           <h2 className="text-lg font-semibold text-gray-950">HYPE Staking Compliance</h2>
           <p className="mt-1 text-sm text-gray-500">
-            Unique deployer wallets from HIP-3 DEX metadata are checked against the 500,000 delegated HYPE requirement.
-            This is a wallet compliance view, not a DEX count.
+            Scope: HIP-3 DEX deployer wallets only. This section does not enumerate every HYPE staking wallet on
+            HyperCore, and wallet counts should not be interpreted as DEX counts.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-medium text-indigo-800">
+            HIP-3 deployers only
+          </span>
           <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
             {formatNumber(rows.length)} unique deployers
           </span>
@@ -51,16 +54,16 @@ export default function StakingComplianceTable({ rows }: { rows: StakingRow[] })
       </div>
       <div className="grid gap-3 border-b border-gray-200 bg-slate-50 px-5 py-4 md:grid-cols-3">
         <div className="rounded-lg border border-gray-200 bg-white p-3">
-          <p className="text-xs font-medium text-gray-500">What this counts</p>
-          <p className="mt-1 text-sm font-semibold text-gray-950">Unique deployer wallets</p>
+          <p className="text-xs font-medium text-gray-500">Data scope</p>
+          <p className="mt-1 text-sm font-semibold text-gray-950">HIP-3 DEX deployer wallets only</p>
         </div>
         <div className="rounded-lg border border-gray-200 bg-white p-3">
-          <p className="text-xs font-medium text-gray-500">Requirement</p>
+          <p className="text-xs font-medium text-gray-500">Compliance check</p>
           <p className="mt-1 text-sm font-semibold text-gray-950">500,000 delegated HYPE</p>
         </div>
         <div className="rounded-lg border border-gray-200 bg-white p-3">
-          <p className="text-xs font-medium text-gray-500">Not equivalent to</p>
-          <p className="mt-1 text-sm font-semibold text-gray-950">Number of HIP-3 exchanges</p>
+          <p className="text-xs font-medium text-gray-500">Not included</p>
+          <p className="mt-1 text-sm font-semibold text-gray-950">Full network-wide staker list</p>
         </div>
       </div>
       <div className="divide-y divide-gray-200">

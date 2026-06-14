@@ -49,6 +49,8 @@ The dashboard is intentionally split into three top-level HIP-3 categories.
    - DEX list with deployer, oracle updater, fee recipient, asset count, and streaming OI cap summary.
    - DEX detail with market table merged by `universe` and `assetCtxs` index, OI cap utilization, perps at cap, DEX limits, and DEX status.
 2. HIP-3 HYPE Staking On-chain Information
+   - Scope is limited to HIP-3 DEX deployer wallets discovered from `perpDexs`.
+   - This is not a full network-wide HYPE staking wallet list.
    - Deployer staking summary.
    - HIP-3 500,000 HYPE requirement label.
    - Validator delegation rows and pending withdrawals.

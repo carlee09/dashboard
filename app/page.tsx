@@ -227,7 +227,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
         <CategoryHeader
           eyebrow="02"
           title="HIP-3 HYPE Staking On-chain Information"
-          description="Unique deployer wallets collected from HIP-3 DEX metadata, delegator summaries, validator delegations, pending withdrawals, and the 500,000 HYPE requirement check. These wallet counts should not be read as the number of HIP-3 exchanges."
+          description="HIP-3 DEX deployer wallets only: delegator summaries, validator delegations, pending withdrawals, and the 500,000 HYPE requirement check. This is not a full network-wide HYPE staker list."
           tone="indigo"
         />
         <StakingComplianceTable rows={stakingRows} />

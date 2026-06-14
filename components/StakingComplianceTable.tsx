@@ -25,18 +25,43 @@ function pendingWithdrawalAmount(summary?: DelegatorSummary) {
 }
 
 export default function StakingComplianceTable({ rows }: { rows: StakingRow[] }) {
+  const compliantDeployers = rows.filter((row) => {
+    const delegated = toNumber(row.summary?.delegated);
+    return delegated !== null && delegated >= HIP3_REQUIRED_HYPE;
+  }).length;
+
   return (
     <section id="staking" className="rounded-lg border border-white/80 bg-white/95 shadow-sm ring-1 ring-gray-950/5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-5 py-4">
         <div>
           <h2 className="text-lg font-semibold text-gray-950">HYPE Staking Compliance</h2>
           <p className="mt-1 text-sm text-gray-500">
-            Deployer accounts are checked against the HIP-3 delegated HYPE requirement of 500,000 HYPE.
+            Unique deployer wallets from HIP-3 DEX metadata are checked against the 500,000 delegated HYPE requirement.
+            This is a wallet compliance view, not a DEX count.
           </p>
         </div>
-        <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
-          {formatNumber(rows.length)} deployers
-        </span>
+        <div className="flex flex-wrap gap-2">
+          <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
+            {formatNumber(rows.length)} unique deployers
+          </span>
+          <span className="rounded-full bg-teal-100 px-3 py-1 text-xs font-medium text-teal-800">
+            {formatNumber(compliantDeployers)} meet requirement
+          </span>
+        </div>
+      </div>
+      <div className="grid gap-3 border-b border-gray-200 bg-slate-50 px-5 py-4 md:grid-cols-3">
+        <div className="rounded-lg border border-gray-200 bg-white p-3">
+          <p className="text-xs font-medium text-gray-500">What this counts</p>
+          <p className="mt-1 text-sm font-semibold text-gray-950">Unique deployer wallets</p>
+        </div>
+        <div className="rounded-lg border border-gray-200 bg-white p-3">
+          <p className="text-xs font-medium text-gray-500">Requirement</p>
+          <p className="mt-1 text-sm font-semibold text-gray-950">500,000 delegated HYPE</p>
+        </div>
+        <div className="rounded-lg border border-gray-200 bg-white p-3">
+          <p className="text-xs font-medium text-gray-500">Not equivalent to</p>
+          <p className="mt-1 text-sm font-semibold text-gray-950">Number of HIP-3 exchanges</p>
+        </div>
       </div>
       <div className="divide-y divide-gray-200">
         {rows.length === 0 ? (

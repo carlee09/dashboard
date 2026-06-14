@@ -37,17 +37,29 @@ type DexData = {
 function CategoryHeader({
   eyebrow,
   title,
-  description
+  description,
+  tone = "teal"
 }: {
   eyebrow: string;
   title: string;
   description: string;
+  tone?: "teal" | "indigo" | "amber";
 }) {
+  const toneClass = {
+    teal: "border-teal-500 bg-teal-600 text-white",
+    indigo: "border-indigo-500 bg-indigo-600 text-white",
+    amber: "border-amber-500 bg-amber-500 text-gray-950"
+  }[tone];
+
   return (
-    <div className="mb-4">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-700">{eyebrow}</p>
-      <h2 className="mt-2 text-2xl font-semibold tracking-tight text-gray-950">{title}</h2>
-      <p className="mt-2 max-w-3xl text-sm leading-6 text-gray-600">{description}</p>
+    <div className="mb-5 flex flex-col gap-4 rounded-lg border border-white/80 bg-white/80 p-4 shadow-sm md:flex-row md:items-start">
+      <div className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border text-sm font-bold ${toneClass}`}>
+        {eyebrow}
+      </div>
+      <div>
+        <h2 className="text-2xl font-semibold tracking-tight text-gray-950">{title}</h2>
+        <p className="mt-2 max-w-4xl text-sm leading-6 text-gray-600">{description}</p>
+      </div>
     </div>
   );
 }
@@ -177,9 +189,10 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
 
       <section id="exchange-info" className="scroll-mt-6 rounded-xl border border-teal-200/70 bg-teal-50/40 p-4 md:p-5">
         <CategoryHeader
-          eyebrow="Category 1"
+          eyebrow="01"
           title="HIP-3 Exchange Information"
           description="HIP-3 DEX count, listed markets, open interest, OI cap monitoring, DEX metadata, market contexts, DEX limits, and DEX status."
+          tone="teal"
         />
         <div className="space-y-5">
           <OverviewCards
@@ -212,18 +225,20 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
 
       <section id="staking-info" className="scroll-mt-6 rounded-xl border border-indigo-200/70 bg-indigo-50/40 p-4 md:p-5">
         <CategoryHeader
-          eyebrow="Category 2"
+          eyebrow="02"
           title="HIP-3 HYPE Staking On-chain Information"
-          description="Deployer addresses collected from HIP-3 DEX metadata, delegator summaries, validator delegations, pending withdrawals, and the 500,000 HYPE requirement check."
+          description="Unique deployer wallets collected from HIP-3 DEX metadata, delegator summaries, validator delegations, pending withdrawals, and the 500,000 HYPE requirement check. These wallet counts should not be read as the number of HIP-3 exchanges."
+          tone="indigo"
         />
         <StakingComplianceTable rows={stakingRows} />
       </section>
 
       <section id="auction-info" className="scroll-mt-6 rounded-xl border border-amber-200/70 bg-amber-50/40 p-4 md:p-5">
         <CategoryHeader
-          eyebrow="Category 3"
+          eyebrow="03"
           title="HIP-3 Exchange Auction Progress"
           description="Deploy auction status for HIP-3 exchange creation, shown as readable fields with raw JSON for debugging and validation."
+          tone="amber"
         />
         <AuctionStatusCard
           status={"status" in auctionResult ? auctionResult.status : undefined}

@@ -62,6 +62,18 @@ export type Delegation = {
   [key: string]: unknown;
 };
 
+export type LedgerUpdate = {
+  time?: number;
+  hash?: string;
+  delta?: {
+    type?: string;
+    token?: string;
+    amount?: string;
+    [key: string]: unknown;
+  };
+  [key: string]: unknown;
+};
+
 async function infoPost<T>(payload: Record<string, unknown>): Promise<T> {
   const response = await fetch(INFO_URL, {
     method: "POST",
@@ -112,3 +124,11 @@ export function getDelegations(user: string) {
   return infoPost<Delegation[]>({ type: "delegations", user });
 }
 
+export function getUserNonFundingLedgerUpdates(user: string, startTime: number, endTime?: number) {
+  return infoPost<LedgerUpdate[]>({
+    type: "userNonFundingLedgerUpdates",
+    user,
+    startTime,
+    ...(endTime === undefined ? {} : { endTime })
+  });
+}

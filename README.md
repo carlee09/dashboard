@@ -57,6 +57,8 @@ The dashboard is intentionally split into three top-level HIP-3 categories.
 3. HIP-3 Exchange Auction Progress
    - Readable deploy auction status fields.
    - Raw JSON viewer for debugging and validation.
+   - Current auction status and historical deploy gas payments are separated into different tabs.
+   - Historical payment rows come from HIP-3 deployer `userNonFundingLedgerUpdates` entries where `delta.type` is `deployGasAuction`; they should not be interpreted as the live auction status.
 
 ## Run Locally
 

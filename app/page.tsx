@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AuctionHistoryTable, { type AuctionHistoryRow } from "@/components/AuctionHistoryTable";
 import AuctionStatusCard from "@/components/AuctionStatusCard";
 import DexDetail from "@/components/DexDetail";
 import DexListTable from "@/components/DexListTable";
@@ -13,7 +14,9 @@ import {
   getPerpDexs,
   getPerpDexStatus,
   getPerpsAtOpenInterestCap,
+  getUserNonFundingLedgerUpdates,
   type AssetCtx,
+  type LedgerUpdate,
   type PerpDex,
   type UniverseAsset
 } from "@/lib/hyperliquid";
@@ -21,7 +24,11 @@ import { getDexId, toNumber } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-type SearchParams = { dex?: string };
+type SearchParams = { dex?: string; tab?: string; auctionTab?: string };
+type MainTab = "exchange" | "staking" | "auction";
+type AuctionTab = "current" | "history";
+
+const AUCTION_HISTORY_START_TIME = Date.UTC(2025, 0, 1);
 
 type DexData = {
   dex: PerpDex;
@@ -117,7 +124,57 @@ async function loadStakingRows(dexes: PerpDex[]): Promise<StakingRow[]> {
   );
 }
 
+function deployerMap(dexes: PerpDex[]) {
+  const map = new Map<string, string[]>();
+  for (const dex of dexes) {
+    if (!dex.deployer) continue;
+    const names = map.get(dex.deployer) ?? [];
+    names.push(getDexId(dex, "Unknown DEX"));
+    map.set(dex.deployer, names);
+  }
+  return map;
+}
+
+async function loadAuctionHistoryRows(dexes: PerpDex[]): Promise<AuctionHistoryRow[]> {
+  const map = deployerMap(dexes);
+
+  return Promise.all(
+    Array.from(map.entries()).map(async ([deployer, dexNames]) => {
+      try {
+        const ledger = await getUserNonFundingLedgerUpdates(deployer, AUCTION_HISTORY_START_TIME);
+        const payments = ledger
+          .filter((update): update is LedgerUpdate => update?.delta?.type === "deployGasAuction")
+          .sort((a, b) => (b.time ?? 0) - (a.time ?? 0));
+        return { deployer, dexNames, payments };
+      } catch (error) {
+        return {
+          deployer,
+          dexNames,
+          payments: [],
+          error: error instanceof Error ? error.message : "Unknown ledger read error"
+        };
+      }
+    })
+  );
+}
+
+function tabClass(active: boolean, tone: "teal" | "indigo" | "amber" = "teal") {
+  const activeClass = {
+    teal: "border-teal-500 bg-teal-600 text-white",
+    indigo: "border-indigo-500 bg-indigo-600 text-white",
+    amber: "border-amber-500 bg-amber-500 text-gray-950"
+  }[tone];
+
+  return active
+    ? `rounded-lg border px-4 py-3 text-sm font-semibold shadow-sm ${activeClass}`
+    : "rounded-lg border border-gray-200 bg-slate-50 px-4 py-3 text-sm font-medium text-gray-800 hover:border-teal-300 hover:bg-teal-50";
+}
+
 export default async function Home({ searchParams }: { searchParams: SearchParams }) {
+  const activeTab: MainTab =
+    searchParams.tab === "staking" || searchParams.tab === "auction" ? searchParams.tab : "exchange";
+  const activeAuctionTab: AuctionTab = searchParams.auctionTab === "history" ? "history" : "current";
+
   let dexes: PerpDex[] = [];
   let dexLoadError: string | undefined;
   try {
@@ -127,9 +184,10 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
     dexLoadError = error instanceof Error ? error.message : "Unknown perpDexs error";
   }
 
-  const [dexData, stakingRows, auctionResult] = await Promise.all([
+  const [dexData, stakingRows, auctionHistoryRows, auctionResult] = await Promise.all([
     Promise.all(dexes.map(loadDexData)),
     loadStakingRows(dexes),
+    activeTab === "auction" && activeAuctionTab === "history" ? loadAuctionHistoryRows(dexes) : Promise.resolve([]),
     getPerpDeployAuctionStatus()
       .then((status) => ({ status }))
       .catch((error) => ({
@@ -163,21 +221,21 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
               keys, or calls exchange endpoints.
             </p>
           </div>
-          <Link className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800" href="/">
+          <Link className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800" href={`/?tab=${activeTab}`}>
             Refresh
           </Link>
         </div>
 
         <nav className="mt-5 grid gap-3 md:grid-cols-3">
-          <a className="rounded-lg border border-gray-200 bg-slate-50 px-4 py-3 text-sm font-medium text-gray-800 hover:border-teal-300 hover:bg-teal-50" href="#exchange-info">
+          <Link className={tabClass(activeTab === "exchange", "teal")} href="/?tab=exchange">
             1. HIP-3 exchange info
-          </a>
-          <a className="rounded-lg border border-gray-200 bg-slate-50 px-4 py-3 text-sm font-medium text-gray-800 hover:border-teal-300 hover:bg-teal-50" href="#staking-info">
+          </Link>
+          <Link className={tabClass(activeTab === "staking", "indigo")} href="/?tab=staking">
             2. HYPE staking info
-          </a>
-          <a className="rounded-lg border border-gray-200 bg-slate-50 px-4 py-3 text-sm font-medium text-gray-800 hover:border-teal-300 hover:bg-teal-50" href="#auction-info">
+          </Link>
+          <Link className={tabClass(activeTab === "auction", "amber")} href="/?tab=auction&auctionTab=current">
             3. Auction progress
-          </a>
+          </Link>
         </nav>
       </header>
 
@@ -187,6 +245,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
         </section>
       ) : null}
 
+      {activeTab === "exchange" ? (
       <section id="exchange-info" className="scroll-mt-6 rounded-xl border border-teal-200/70 bg-teal-50/40 p-4 md:p-5">
         <CategoryHeader
           eyebrow="01"
@@ -222,7 +281,9 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           )}
         </div>
       </section>
+      ) : null}
 
+      {activeTab === "staking" ? (
       <section id="staking-info" className="scroll-mt-6 rounded-xl border border-indigo-200/70 bg-indigo-50/40 p-4 md:p-5">
         <CategoryHeader
           eyebrow="02"
@@ -232,7 +293,9 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
         />
         <StakingComplianceTable rows={stakingRows} />
       </section>
+      ) : null}
 
+      {activeTab === "auction" ? (
       <section id="auction-info" className="scroll-mt-6 rounded-xl border border-amber-200/70 bg-amber-50/40 p-4 md:p-5">
         <CategoryHeader
           eyebrow="03"
@@ -240,11 +303,32 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           description="Deploy auction status for HIP-3 exchange creation, shown as readable fields with raw JSON for debugging and validation."
           tone="amber"
         />
-        <AuctionStatusCard
-          status={"status" in auctionResult ? auctionResult.status : undefined}
-          error={"error" in auctionResult ? auctionResult.error : undefined}
-        />
+
+        <div className="mb-5 grid gap-3 md:grid-cols-2">
+          <Link
+            className={tabClass(activeAuctionTab === "current", "amber")}
+            href="/?tab=auction&auctionTab=current"
+          >
+            Current auction status
+          </Link>
+          <Link
+            className={tabClass(activeAuctionTab === "history", "amber")}
+            href="/?tab=auction&auctionTab=history"
+          >
+            Historical deploy gas payments
+          </Link>
+        </div>
+
+        {activeAuctionTab === "current" ? (
+          <AuctionStatusCard
+            status={"status" in auctionResult ? auctionResult.status : undefined}
+            error={"error" in auctionResult ? auctionResult.error : undefined}
+          />
+        ) : (
+          <AuctionHistoryTable rows={auctionHistoryRows} />
+        )}
       </section>
+      ) : null}
     </main>
   );
 }

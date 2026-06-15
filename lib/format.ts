@@ -28,6 +28,16 @@ export function formatAddress(value: unknown) {
   return `${value.slice(0, 6)}...${value.slice(-4)}`;
 }
 
+export function formatDateTime(value: unknown) {
+  const number = toNumber(value);
+  if (number === null) return "N/A";
+
+  return new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(new Date(number));
+}
+
 export function toNumber(value: unknown): number | null {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value === "string" && value.trim() !== "") {
@@ -40,4 +50,3 @@ export function toNumber(value: unknown): number | null {
 export function getDexId(dex: { name?: string; dex?: string }, fallback = "") {
   return dex.name ?? dex.dex ?? fallback;
 }
-

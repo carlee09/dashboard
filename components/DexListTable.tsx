@@ -62,16 +62,24 @@ export default function DexListTable({ dexes, assetCounts, selectedDex }: DexLis
               return (
                 <tr key={id} className={active ? "bg-teal-50/80" : "hover:bg-slate-50"}>
                   <td className="px-5 py-4 align-top">
-                    <Link className="inline-flex items-center gap-2 font-semibold text-teal-700 hover:text-teal-900" href={`/?dex=${encodeURIComponent(id)}`}>
+                    <Link className="inline-flex items-center gap-2 font-semibold text-teal-700 hover:text-teal-900" href={`/?dex=${encodeURIComponent(id)}#markets`}>
                       <span className={active ? "h-2 w-2 rounded-full bg-teal-600" : "h-2 w-2 rounded-full bg-gray-300"} />
                       <span>{id}</span>
                     </Link>
                     <p className="mt-1 line-clamp-2 text-sm text-gray-600">{dex.fullName ?? "No full name reported"}</p>
-                    {active ? (
-                      <span className="mt-3 inline-flex rounded-full bg-teal-600 px-2.5 py-1 text-xs font-medium text-white">
-                        Selected
-                      </span>
-                    ) : null}
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      {active ? (
+                        <span className="inline-flex rounded-full bg-teal-600 px-2.5 py-1 text-xs font-medium text-white">
+                          Selected
+                        </span>
+                      ) : null}
+                      <Link
+                        className="inline-flex rounded-lg border border-teal-200 bg-white px-2.5 py-1 text-xs font-medium text-teal-700 hover:bg-teal-50"
+                        href={`/?dex=${encodeURIComponent(id)}#markets`}
+                      >
+                        View markets
+                      </Link>
+                    </div>
                   </td>
                   <td className="space-y-2 px-5 py-4 align-top">
                     <RoleLine label="Deployer" value={dex.deployer} />
